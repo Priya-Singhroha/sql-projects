@@ -1,0 +1,64 @@
+-- Q1: Who is the senior-most employee based on job title?
+SELECT * FROM employee
+ORDER BY levels DESC
+LIMIT 1;
+
+-- Q2: Which countries have the most invoices?
+SELECT billing_country, COUNT(*) AS total_invoices
+FROM invoice
+GROUP BY billing_country 
+ORDER BY total_invoices DESC;
+
+-- Q3: What are the top 3 invoice totals?
+SELECT total
+FROM invoice
+ORDER BY total DESC
+LIMIT 3;
+
+-- Q4: Which city has the best customers?
+-- Return the city with the highest sum of invoice totals.
+SELECT billing_city, SUM(total) AS invoice_total
+FROM invoice
+GROUP BY billing_city
+ORDER BY invoice_total DESC
+LIMIT 1;
+
+-- Q5: Who is the best customer (spent the most money)?
+SELECT customer.customer_id, customer.first_name, customer.last_name, SUM(invoice.total) AS total_spent
+FROM customer
+JOIN invoice ON customer.customer_id = invoice.customer_id
+GROUP BY customer.customer_id, customer.first_name, customer.last_name
+ORDER BY total_spent DESC
+LIMIT 1;
+
+-- Q6: Rock music listeners - email, name, and genre
+SELECT DISTINCT customer.email, customer.first_name, customer.last_name
+FROM customer
+JOIN invoice ON customer.customer_id = invoice.customer_id
+JOIN invoice_line ON invoice.invoice_id = invoice_line.invoice_id
+WHERE track_id IN (
+    SELECT track.track_id
+    FROM track
+    JOIN genre ON track.genre_id = genre.genre_id
+    WHERE genre.name LIKE 'Rock'
+)
+ORDER BY email;
+
+-- Q7: Top 10 Rock artists by track count
+SELECT artist.name, COUNT(track.track_id) AS number_of_songs
+FROM track
+JOIN album2 ON track.album_id = album2.album_id
+JOIN artist ON album2.artist_id = artist.artist_id
+JOIN genre ON track.genre_id = genre.genre_id
+WHERE genre.name = 'Rock'
+GROUP BY artist.name
+ORDER BY number_of_songs DESC
+LIMIT 10;
+
+-- Q8: Tracks longer than average length
+SELECT name, milliseconds
+FROM track
+WHERE milliseconds > (
+    SELECT AVG(milliseconds) FROM track
+)
+ORDER BY milliseconds DESC;
